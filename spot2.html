@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康评估与AI疗愈系统</title>
+    <style>
+        :root {
+            --primary: #5d8aa8;
+            --secondary: #7aa9c9;
+            --accent: #e74c3c;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --text: #333;
+            --background: #f0f5ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            background-image: linear-gradient(to bottom, #e0f0ff, #f5f9ff);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T50,90 T30,70 T10,50 T30,30 Z" fill="white"/></svg>');
+            background-size: 100px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .assessment-import {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 2rem 0;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .tool-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-ai {
+            background-color: #8e44ad;
+            margin-top: 1rem;
+        }
+
+        .btn-ai:hover {
+            background-color: #9b59b6;
+        }
+
+        .tool-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tool-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        .breathing-exercise {
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .breathing-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 4s ease-in-out;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .assessment-results {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .result-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .result-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .tools-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <h1>心理健康评估与AI疗愈系统</h1>
+        <p class="subtitle">专业评估、AI个性化疗愈、即时心理支持</p>
+    </div>
+</header>
+
+<div class="container">
+    <div class="assessment-import" id="import-section">
+        <h2>导入心理健康评估结果</h2>
+        <p>请提供您的心理健康评估结果，我们将为您推荐合适的疗愈方案。</p>
+
+        <div class="form-group">
+            <label for="assessment-type">评估类型：</label>
+            <select id="assessment-type">
+                <option value="sds">SDS抑郁自评量表</option>
+                <option value="sas">SAS焦虑自评量表</option>
+                <option value="phq9">PHQ-9抑郁症筛查量表</option>
+                <option value="gad7">GAD-7广泛性焦虑量表</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="assessment-score">得分：</label>
+            <input type="number" id="assessment-score" min="0" max="100" value="65">
+        </div>
+
+        <div class="form-group">
+            <label for="assessment-severity">严重程度：</label>
+            <select id="assessment-severity">
+                <option value="normal">正常范围</option>
+                <option value="mild">轻度</option>
+                <option value="moderate" selected>中度</option>
+                <option value="severe">重度</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="user-concerns">主要关注问题：</label>
+            <textarea id="user-concerns" placeholder="请描述您当前最关注的心理健康问题...">我感到持续的焦虑和压力，睡眠质量不佳，难以集中注意力。</textarea>
+        </div>
+
+        <button class="btn" id="import-assessment">导入评估结果</button>
+        <button class="btn btn-ai" id="open-ai-agent">使用AI智能体生成疗愈方案</button>
+    </div>
+
+    <div class="assessment-results" id="results-section" style="display: none;">
+        <h2>您的评估结果</h2>
+        <div class="result-card">
+            <h4 id="result-type">评估类型：SDS抑郁自评量表</h4>
+            <p id="result-score">得分：65</p>
+            <p id="result-severity">严重程度：中度</p>
+            <p id="result-concerns">主要关注问题：我感到持续的焦虑和压力，睡眠质量不佳，难以集中注意力。</p>
+        </div>
+        <p>根据您的评估结果，我们建议您尝试以下心理支持工具：</p>
+    </div>
+
+    <div class="tools-container">
+        <div class="tool-card">
+            <h3>🧘 呼吸练习</h3>
+            <p>通过深呼吸帮助平静心情，缓解焦虑。跟随指导进行深呼吸练习，帮助调节自主神经系统。</p>
+            <button class="btn" id="breathing-tool">开始练习</button>
+        </div>
+
+        <div class="tool-card">
+            <h3>🌼 正念练习</h3>
+            <p>专注于当下，减轻压力和负面思绪。学习如何不加评判地觉察自己的体验。</p>
+            <button class="btn" id="mindfulness-tool">开始练习</button>
+        </div>
+
+        <div class="tool-card">
+            <h3>💭 思维记录</h3>
+            <p>识别和挑战负面思维模式。学习用更平衡的方式看待情况。</p>
+            <button class="btn" id="thoughts-tool">开始记录</button>
+        </div>
+
+        <div class="tool-card">
+            <h3>🎵 放松音频</h3>
+            <p>舒缓音乐和自然声音帮助放松身心。选择适合您的放松音频。</p>
+            <button class="btn" id="relaxation-tool">选择音频</button>
+        </div>
+
+        <div class="tool-card">
+            <h3>🛠️ 应对策略</h3>
+            <p>针对当前情绪的有效应对方法。学习实用的情绪管理技巧。</p>
+            <button class="btn" id="coping-tool">查看策略</button>
+        </div>
+
+        <div class="tool-card">
+            <h3>📋 情绪日记</h3>
+            <p>记录您的情绪变化和触发因素。帮助您更好地理解自己的情绪模式。</p>
+            <button class="btn" id="journal-tool">开始记录</button>
+        </div>
+    </div>
+</div>
+
+<!-- 呼吸练习模态框 -->
+<div class="tool-modal" id="breathing-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>呼吸练习</h2>
+        <p>跟随指导进行深呼吸，帮助平静神经系统，减轻焦虑。</p>
+
+        <div class="breathing-exercise">
+            <div class="breathing-circle" id="breathing-circle">准备</div>
+            <p id="breathing-instruction">请坐直并放松肩膀，准备开始呼吸练习</p>
+        </div>
+
+        <button class="btn" id="start-breathing">开始练习</button>
+    </div>
+</div>
+
+<!-- 正念练习模态框 -->
+<div class="tool-modal" id="mindfulness-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>正念练习</h2>
+        <p>正念意味着有意识地关注当下，不加评判地觉察自己的体验。</p>
+
+        <div id="mindfulness-exercise">
+            <p>请找一个舒适的姿势，轻轻地闭上眼睛或保持柔和的视线。</p>
+            <p>将注意力带到您的呼吸上，感受空气进出身体的感觉。</p>
+            <p>如果思绪飘走，温和地将注意力带回到呼吸上。</p>
+            <p>现在，将注意力扩展到整个身体，感受身体的感觉。</p>
+            <p>保持这种觉察状态1-2分钟。</p>
+        </div>
+
+        <button class="btn" id="start-mindfulness">开始正念</button>
+    </div>
+</div>
+
+<!-- 思维记录模态框 -->
+<div class="tool-modal" id="thoughts-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>思维记录</h2>
+        <p>识别自动产生的负面思维，并学习用更平衡的方式看待情况。</p>
+
+        <div id="thoughts-exercise">
+            <div class="form-group">
+                <label for="situation">当前情境：</label>
+                <textarea id="situation" rows="2" placeholder="描述引发情绪的事件或想法"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="emotions">情绪感受：</label>
+                <input type="text" id="emotions" placeholder="例如：焦虑、悲伤、愤怒">
+            </div>
+
+            <div class="form-group">
+                <label for="negative-thought">自动产生的负面想法：</label>
+                <textarea id="negative-thought" rows="2" placeholder="脑海中自动出现的负面想法"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="alternative-thought">更平衡的想法：</label>
+                <textarea id="alternative-thought" rows="2" placeholder="尝试用更平衡、现实的视角看待"></textarea>
+            </div>
+        </div>
+
+        <button class="btn" id="save-thoughts">保存记录</button>
+    </div>
+</div>
+
+<!-- 放松音频模态框 -->
+<div class="tool-modal" id="relaxation-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>放松音频</h2>
+        <p>选择一段音频帮助您放松身心，缓解压力。</p>
+
+        <div id="audio-selection">
+            <div class="audio-option">
+                <h4>自然之声 - 森林与鸟鸣</h4>
+                <audio controls class="audio-player">
+                    <source src="https://assets.mixkit.co/music/preview/mixkit-forest-breeze-1295.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+            </div>
+
+            <div class="audio-option">
+                <h4>冥想音乐 - 平静心灵</h4>
+                <audio controls class="audio-player">
+                    <source src="https://assets.mixkit.co/music/preview/mixkit-spiritual-achievement-1294.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+            </div>
+
+            <div class="audio-option">
+                <h4>海洋之声 - 海浪与海风</h4>
+                <audio controls class="audio-player">
+                    <source src="https://assets.mixkit.co/music/preview/mixkit-deep-urban-623.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+            </div>
+
+            <div class="audio-option">
+                <h4>冥想引导 - 身体放松</h4>
+                <audio controls class="audio-player">
+                    <source src="https://assets.mixkit.co/music/preview/mixkit-meditative-start-1251.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 应对策略模态框 -->
+<div class="tool-modal" id="coping-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>应对策略</h2>
+        <p>根据您当前的情绪状态，这里有一些应对策略建议：</p>
+
+        <div id="coping-strategies">
+            <div class="strategy">
+                <h4>🌱 情绪觉察</h4>
+                <p>尝试命名您当前的情绪，仅仅是识别情绪就能减轻它的强度。</p>
+            </div>
+
+            <div class="strategy">
+                <h4>📝 情绪日记</h4>
+                <p>写下您的感受和想法，帮助理清思绪，释放情绪。</p>
+            </div>
+
+            <div class="strategy">
+                <h4>🚶‍♀️ 身体活动</h4>
+                <p>即使是短暂的散步，也能帮助缓解焦虑和提升情绪。</p>
+            </div>
+
+            <div class="strategy">
+                <h4>🔄 思维重构</h4>
+                <p>尝试从不同角度看待当前情况，寻找更积极的解释。</p>
+            </div>
+
+            <div class="strategy">
+                <h4>🤝 社交支持</h4>
+                <p>与信任的人分享您的感受，寻求理解和支持。</p>
+            </div>
+
+            <div class="strategy">
+                <h4>🧘 放松技巧</h4>
+                <p>尝试深呼吸、渐进式肌肉放松或冥想等放松技巧。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 情绪日记模态框 -->
+<div class="tool-modal" id="journal-modal">
+    <div class="tool-content">
+        <button class="close-btn">&times;</button>
+        <h2>情绪日记</h2>
+        <p>记录您的情绪变化，帮助您更好地理解自己的情绪模式。</p>
+
+        <div id="journal-exercise">
+            <div class="form-group">
+                <label for="journal-date">日期：</label>
+                <input type="date" id="journal-date">
+            </div>
+
+            <div class="form-group">
+                <label for="journal-emotion">当前情绪：</label>
+                <input type="text" id="journal-emotion" placeholder="例如：焦虑、平静、快乐、悲伤">
+            </div>
+
+            <div class="form-group">
+                <label for="journal-intensity">情绪强度 (1-10)：</label>
+                <input type="range" id="journal-intensity" min="1" max="10" value="5">
+                <span id="intensity-value">5</span>
+            </div>
+
+            <div class="form-group">
+                <label for="journal-trigger">触发因素：</label>
+                <textarea id="journal-trigger" rows="2" placeholder="什么事件或想法引发了这种情绪？"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="journal-response">应对方式：</label>
+                <textarea id="journal-response" rows="2" placeholder="您是如何应对这种情绪的？"></textarea>
+            </div>
+        </div>
+
+        <button class="btn" id="save-journal">保存记录</button>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p>心理健康评估与AI疗愈系统 &copy; 2023 | 您的心理健康之旅，我们一路同行</p>
+        <p>本系统提供心理支持工具，但不能替代专业心理治疗。如有严重心理困扰，请及时寻求专业帮助。</p>
+    </div>
+</footer>
+
+<script>
+    // 初始化事件监听器
+    function initEventListeners() {
+        // 导入评估结果按钮
+        document.getElementById('import-assessment').addEventListener('click', importAssessment);
+
+        // AI智能体按钮
+        document.getElementById('open-ai-agent').addEventListener('click', openAIAgent);
+
+        // 工具卡片事件
+        document.getElementById('breathing-tool').addEventListener('click', () => {
+            openToolModal('breathing-modal');
+        });
+
+        document.getElementById('mindfulness-tool').addEventListener('click', () => {
+            openToolModal('mindfulness-modal');
+        });
+
+        document.getElementById('thoughts-tool').addEventListener('click', () => {
+            openToolModal('thoughts-modal');
+        });
+
+        document.getElementById('relaxation-tool').addEventListener('click', () => {
+            openToolModal('relaxation-modal');
+        });
+
+        document.getElementById('coping-tool').addEventListener('click', () => {
+            openToolModal('coping-modal');
+        });
+
+        document.getElementById('journal-tool').addEventListener('click', () => {
+            openToolModal('journal-modal');
+        });
+
+        // 关闭按钮事件
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', closeAllModals);
+        });
+
+        // 呼吸练习开始按钮
+        document.getElementById('start-breathing').addEventListener('click', startBreathingExercise);
+
+        // 思维记录保存按钮
+        document.getElementById('save-thoughts').addEventListener('click', saveThoughtRecord);
+
+        // 情绪日记保存按钮
+        document.getElementById('save-journal').addEventListener('click', saveJournalEntry);
+
+        // 情绪强度滑块
+        document.getElementById('journal-intensity').addEventListener('input', function() {
+            document.getElementById('intensity-value').textContent = this.value;
+        });
+
+        // 设置默认日期为今天
+        document.getElementById('journal-date').valueAsDate = new Date();
+    }
+
+    // 导入评估结果
+    function importAssessment() {
+        // 获取用户输入的评估信息
+        const assessmentType = document.getElementById('assessment-type').value;
+        const assessmentScore = document.getElementById('assessment-score').value;
+        const assessmentSeverity = document.getElementById('assessment-severity').value;
+        const userConcerns = document.getElementById('user-concerns').value;
+
+        // 更新结果显示
+        document.getElementById('result-type').textContent = `评估类型：${getAssessmentName(assessmentType)}`;
+        document.getElementById('result-score').textContent = `得分：${assessmentScore}`;
+        document.getElementById('result-severity').textContent = `严重程度：${getSeverityName(assessmentSeverity)}`;
+        document.getElementById('result-concerns').textContent = `主要关注问题：${userConcerns}`;
+
+        // 显示结果区域
+        document.getElementById('results-section').style.display = 'block';
+
+        // 保存到本地存储
+        const assessmentData = {
+            type: assessmentType,
+            score: assessmentScore,
+            severity: assessmentSeverity,
+            concerns: userConcerns,
+            date: new Date().toISOString()
+        };
+        localStorage.setItem('mentalHealthAssessment', JSON.stringify(assessmentData));
+    }
+
+    // 打开AI智能体
+    function openAIAgent() {
+        // 获取用户输入的评估信息
+        const assessmentType = document.getElementById('assessment-type').value;
+        const assessmentScore = document.getElementById('assessment-score').value;
+        const assessmentSeverity = document.getElementById('assessment-severity').value;
+        const userConcerns = document.getElementById('user-concerns').value;
+
+        // 构建传递给AI智能体的参数
+        const params = new URLSearchParams({
+            assessmentType: assessmentType,
+            assessmentScore: assessmentScore,
+            assessmentSeverity: assessmentSeverity,
+            userConcerns: userConcerns
+        });
+
+        // 跳转到AI智能体页面，并传递参数
+        window.open(`https://mbd.baidu.com/ma/s/u6IvigoP?${params.toString()}`, '_blank');
+    }
+
+    // 打开工具模态框
+    function openToolModal(modalId) {
+        document.getElementById(modalId).style.display = 'flex';
+    }
+
+    // 关闭所有模态框
+    function closeAllModals() {
+        document.querySelectorAll('.tool-modal').forEach(modal => {
+            modal.style.display = 'none';
+        });
+
+        // 停止所有音频
+        document.querySelectorAll('audio').forEach(audio => {
+            audio.pause();
+            audio.currentTime = 0;
+        });
+    }
+
+    // 开始呼吸练习
+    function startBreathingExercise() {
+        const circle = document.getElementById('breathing-circle');
+        const instruction = document.getElementById('breathing-instruction');
+
+        let cycle = 0;
+        const maxCycles = 3;
+
+        function breathingCycle() {
+            if (cycle >= maxCycles) {
+                instruction.textContent = "练习完成！您感觉如何？";
+                circle.textContent = "完成";
+                circle.style.transform = 'scale(1)';
+                return;
+            }
+
+            // 吸气阶段
+            instruction.textContent = "慢慢吸气... 感受空气充满肺部";
+            circle.textContent = "吸气";
+            circle.style.transform = 'scale(1.3)';
+            circle.style.backgroundColor = '#5d8aa8';
+
+            setTimeout(() => {
+                // 屏息阶段
+                instruction.textContent = "屏住呼吸... 感受身体的平静";
+                circle.textContent = "屏息";
+                circle.style.transform = 'scale(1.2)';
+                circle.style.backgroundColor = '#7aa9c9';
+
+                setTimeout(() => {
+                    // 呼气阶段
+                    instruction.textContent = "缓慢呼气... 释放所有的紧张";
+                    circle.textContent = "呼气";
+                    circle.style.transform = 'scale(1)';
+                    circle.style.backgroundColor = '#5d8aa8';
+
+                    setTimeout(() => {
+                        cycle++;
+                        breathingCycle();
+                    }, 4000);
+                }, 2000);
+            }, 4000);
+        }
+
+        breathingCycle();
+    }
+
+    // 保存思维记录
+    function saveThoughtRecord() {
+        const situation = document.getElementById('situation').value;
+        const emotions = document.getElementById('emotions').value;
+        const negativeThought = document.getElementById('negative-thought').value;
+        const alternativeThought = document.getElementById('alternative-thought').value;
+
+        if (situation && emotions && negativeThought && alternativeThought) {
+            alert('思维记录已保存！回顾这些记录可以帮助您更好地理解和管理自己的思维模式。');
+            closeAllModals();
+
+            // 清空表单
+            document.getElementById('situation').value = '';
+            document.getElementById('emotions').value = '';
+            document.getElementById('negative-thought').value = '';
+            document.getElementById('alternative-thought').value = '';
+        } else {
+            alert('请填写所有字段后再保存。');
+        }
+    }
+
+    // 保存情绪日记
+    function saveJournalEntry() {
+        const date = document.getElementById('journal-date').value;
+        const emotion = document.getElementById('journal-emotion').value;
+        const intensity = document.getElementById('journal-intensity').value;
+        const trigger = document.getElementById('journal-trigger').value;
+        const response = document.getElementById('journal-response').value;
+
+        if (date && emotion && trigger) {
+            alert('情绪日记已保存！定期记录情绪可以帮助您更好地理解自己的情绪模式。');
+            closeAllModals();
+
+            // 清空表单
+            document.getElementById('journal-emotion').value = '';
+            document.getElementById('journal-intensity').value = '5';
+            document.getElementById('intensity-value').textContent = '5';
+            document.getElementById('journal-trigger').value = '';
+            document.getElementById('journal-response').value = '';
+        } else {
+            alert('请至少填写日期、情绪和触发因素。');
+        }
+    }
+
+    // 获取评估类型名称
+    function getAssessmentName(type) {
+        const types = {
+            'sds': 'SDS抑郁自评量表',
+            'sas': 'SAS焦虑自评量表',
+            'phq9': 'PHQ-9抑郁症筛查量表',
+            'gad7': 'GAD-7广泛性焦虑量表'
+        };
+        return types[type] || type;
+    }
+
+    // 获取严重程度名称
+    function getSeverityName(severity) {
+        const severities = {
+            'normal': '正常范围',
+            'mild': '轻度',
+            'moderate': '中度',
+            'severe': '重度'
+        };
+        return severities[severity] || severity;
+    }
+
+    // 初始化应用
+    function initApp() {
+        initEventListeners();
+
+        // 从本地存储加载之前的评估数据
+        const savedAssessment = localStorage.getItem('mentalHealthAssessment');
+        if (savedAssessment) {
+            const assessmentData = JSON.parse(savedAssessment);
+            document.getElementById('assessment-type').value = assessmentData.type;
+            document.getElementById('assessment-score').value = assessmentData.score;
+            document.getElementById('assessment-severity').value = assessmentData.severity;
+            document.getElementById('user-concerns').value = assessmentData.concerns;
+
+            // 显示结果区域
+            document.getElementById('result-type').textContent = `评估类型：${getAssessmentName(assessmentData.type)}`;
+            document.getElementById('result-score').textContent = `得分：${assessmentData.score}`;
+            document.getElementById('result-severity').textContent = `严重程度：${getSeverityName(assessmentData.severity)}`;
+            document.getElementById('result-concerns').textContent = `主要关注问题：${assessmentData.concerns}`;
+            document.getElementById('results-section').style.display = 'block';
+        }
+    }
+
+    // 当页面加载完成后初始化应用
+    document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
